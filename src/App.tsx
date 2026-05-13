@@ -1,18 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
-import PortfolioSummary from "./components/PortfolioSummary";
+import AppLayout from "./components/layout/AppLayout";
+import DashboardPage from "./pages/DashboardPage";
+import ClientsPage from "./pages/ClientsPage";
+import MattersPage from "./pages/MattersPage";
+import MatterDetailPage from "./pages/MatterDetailPage";
+import NotFound from "./pages/NotFound";
 
 function App() {
-  const [user, setUser] = useState<string | null>(null);
-
-  useEffect(() => {
-    const savedUser = localStorage.getItem("loggedInUser");
-    if (savedUser) {
-      setUser(savedUser);
-    }
-  }, []);
+  const [user, setUser] = useState<string | null>(
+    () => localStorage.getItem("loggedInUser")
+  );
 
   const handleLogin = (username: string) => {
+    localStorage.setItem("loggedInUser", username);
     setUser(username);
   };
 
@@ -26,18 +28,16 @@ function App() {
   }
 
   return (
-    <div>
-      <header style={{ display: "flex", justifyContent: "space-between", padding: "1rem" }}>
-        <h1>folio-fast-track</h1>
-        <div>
-          <span>Welcome, {user}</span>
-          <button onClick={handleLogout} style={{ marginLeft: "1rem" }}>
-            Logout
-          </button>
-        </div>
-      </header>
-      <PortfolioSummary />
-    </div>
+    <Routes>
+      <Route element={<AppLayout user={user} onLogout={handleLogout} />}>
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/clients" element={<ClientsPage />} />
+        <Route path="/matters" element={<MattersPage />} />
+        <Route path="/matters/:id" element={<MatterDetailPage />} />
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 
